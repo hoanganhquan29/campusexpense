@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name">CampusExpense</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_up">Sign up</string>
+    <string name="dont_have_account">Don\'t have a account? </string>
+    <string name="google">Google</string>
+    <string name="or_continue_with">Or continue with</string>
+    <string name="sign_in">Sign in</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="remember_me">Remember me</string>
+    <string name="example_email">example@email.com</string>
+    <string name="welcome_login_line">Welcome back! Please sign in to your account</string>
+
+    <string name="welcome_register_line">Create an account to start</string>
+    <string name="first_name">First Name</string>
+    <string name="last_name">Last Name</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="create_a_strong_password">Create a strong password</string>
+    <string name="i_agree_to">I agree to the </string>
+    <string name="and">and </string>
+    <string name="term_of_services">Term of services </string>
+    <string name="private_policy">Privacy Policy</string>
+    <string name="create_account">Create Account</string>
+    <string name="already_have_account">Already have a account? </string>
+    <string name="title_activity_home">HomeActivity</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="nav_header_title">Android Studio</string>
+    <string name="nav_header_subtitle">android.studio@android.com</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="menu_home">Home</string>
+    <string name="menu_gallery">Gallery</string>
+    <string name="menu_slideshow">Slideshow</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="title_activity_add_expense">activity_add_expense</string>
+</resources>

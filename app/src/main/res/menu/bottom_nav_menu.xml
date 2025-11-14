@@ -1,0 +1,22 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_dashboard"
+        android:title="Dashboard" />
+    <item
+        android:id="@+id/nav_expense"
+        android:icon="@drawable/ic_list"
+        android:title="Expenses" />
+    <item
+        android:id="@+id/nav_budget"
+        android:icon="@drawable/ic_money"
+        android:title="Budget" />
+    <item
+        android:id="@+id/nav_recurring"
+        android:icon="@drawable/ic_repeat"
+        android:title="Recurring" />
+    <item
+        android:id="@+id/nav_report"
+        android:icon="@drawable/ic_report"
+        android:title="Reports" />
+</menu>

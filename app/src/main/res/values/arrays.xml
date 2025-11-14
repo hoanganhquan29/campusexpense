@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="expense_categories">
+        <item>Transportation</item>
+        <item>Entertainment</item>
+        <item>Education</item>
+        <item>Food &amp; Dining</item>
+    </string-array>
+</resources>
