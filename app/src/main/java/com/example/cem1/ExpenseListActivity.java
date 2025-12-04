@@ -241,12 +241,12 @@ public class ExpenseListActivity extends BaseActivity implements GroupedExpenseA
     private void setupBottomNavigation() {
         setupBottomNavigation(R.id.nav_expense);
     }
-    @Override
+    /*@Override
     protected void updateBottomNavigationSelection() {
         if (bottomNavigationView != null) {
             bottomNavigationView.setSelectedItemId(R.id.nav_expense);
         }
-    }
+    }*/
     private void loadUserId() {
         SharedPreferences sharedPref = getSharedPreferences(LoginActivity.PREF_NAME, Context.MODE_PRIVATE);
         loggedInUserId = sharedPref.getLong(LoginActivity.PREF_USER_ID, -1);

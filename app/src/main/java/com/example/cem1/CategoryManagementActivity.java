@@ -79,12 +79,12 @@ public class CategoryManagementActivity extends BaseActivity implements Category
     private void setupBottomNavigation() {
         setupBottomNavigation(R.id.nav_budget);
     }
-    @Override
+    /*@Override
     protected void updateBottomNavigationSelection() {
         if (bottomNavigationView != null) {
             bottomNavigationView.setSelectedItemId(R.id.nav_budget);
         }
-    }
+    }*/
     private void loadUserId() {
         SharedPreferences sharedPref = getSharedPreferences(LoginActivity.PREF_NAME, Context.MODE_PRIVATE);
         loggedInUserId = sharedPref.getLong(LoginActivity.PREF_USER_ID, -1);

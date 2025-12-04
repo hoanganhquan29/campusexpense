@@ -16,6 +16,7 @@ import android.view.MenuItem;
 import android.widget.Toast;
 import android.content.SharedPreferences;
 import android.content.Intent; // Thêm import cho Intent
+import android.widget.ImageButton;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class NotificationsActivity extends BaseActivity {
@@ -26,6 +27,7 @@ public class NotificationsActivity extends BaseActivity {
     private TabLayout tabLayout;
     private long currentUserId ; // ⭐ THAY THẾ bằng ID của người dùng hiện tại
     private BottomNavigationView bottomNavigationView;
+    private ImageButton btnClearAll;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,13 +48,11 @@ public class NotificationsActivity extends BaseActivity {
         }
 
         dbHelper = new DatabaseHelper(this);
-        /*Toolbar toolbar = findViewById(R.id.customToolbar);
-        setSupportActionBar(toolbar);
-        // Thiết lập tiêu đề cho Activity
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("Notifications");
-        }*/
         setupToolbar();
+        btnClearAll = findViewById(R.id.btnClearAllNotifications);
+        btnClearAll.setOnClickListener(v -> {
+            clearAllNotifications(); // Gọi lại phương thức xóa bạn đã có sẵn
+        });
         tabLayout = findViewById(R.id.tab_layout);
         recyclerView = findViewById(R.id.notifications_recycler_view);
 
@@ -71,34 +71,7 @@ public class NotificationsActivity extends BaseActivity {
     private void setupBottomNavigation() {
         setupBottomNavigation(R.id.nav_notifications);
     }
-    @Override
-    protected void updateBottomNavigationSelection() {
-        if (bottomNavigationView != null) {
-            bottomNavigationView.setSelectedItemId(R.id.nav_notifications);
-        }
-    }
-    // [CODE MỚI] Tạo menu cho Toolbar
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        // Giả sử bạn tạo tệp menu tên là 'menu_notifications.xml'
-        getMenuInflater().inflate(R.menu.menu_notifications, menu);
-        return true;
-    }
 
-    // [CODE MỚI] Xử lý sự kiện khi một mục menu được chọn
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        // Thay R.id.action_clear_all bằng ID của mục menu bạn sẽ tạo
-        if (item.getItemId() == R.id.action_clear_all) {
-            clearAllNotifications();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    /**
-     * [CODE MỚI] Xóa tất cả thông báo và cập nhật giao diện.
-     */
     private void clearAllNotifications() {
         // Gọi phương thức xóa mới từ DatabaseHelper
         int deletedCount = dbHelper.deleteAllNotifications(currentUserId);

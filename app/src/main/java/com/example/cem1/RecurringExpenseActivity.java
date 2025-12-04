@@ -336,12 +336,12 @@ public class RecurringExpenseActivity extends BaseActivity implements RecurringE
     private void setupBottomNavigation() {
         setupBottomNavigation(R.id.nav_recurring);
     }
-    @Override
+    /*@Override
     protected void updateBottomNavigationSelection() {
         if (bottomNavigationView != null) {
             bottomNavigationView.setSelectedItemId(R.id.nav_recurring);
         }
-    }
+    }*/
     private void displayRecurringSummary() {
         // Monthly Total
         double monthlyTotal = databaseHelper.getMonthlyRecurringExpenseTotal(loggedInUserId);

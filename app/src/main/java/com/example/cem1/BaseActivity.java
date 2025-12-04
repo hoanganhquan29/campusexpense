@@ -52,11 +52,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         super.onResume();
         // Kiểm tra trạng thái tài khoản mỗi khi Activity được resume
         checkUserAccountStatus();
-        updateBottomNavigationSelection();
+        //updateBottomNavigationSelection();
     }
-    protected void updateBottomNavigationSelection() {
+    /*protected void updateBottomNavigationSelection() {
         // Method này sẽ được override trong các Activity con
-    }
+    }*/
     /**
      * Kiểm tra xem tài khoản người dùng có bị xóa không.
      * Nếu bị xóa, tự động đăng xuất và chuyển về màn hình login.
@@ -251,28 +251,33 @@ public abstract class BaseActivity extends AppCompatActivity {
             executorService.shutdownNow();
         }
     }
+
+
     protected void setupBottomNavigation(int currentMenuItemId) {
         bottomNavigationView = findViewById(R.id.bottom_navigation);
-
         if (bottomNavigationView == null) {
-            return; // Không có bottom nav trong layout này
-        }
+            return; // Layout này không có bottom navigation
+        }    // ⭐ BƯỚC 1: TẮT TẠM THỜI LISTENER
+        // Điều này ngăn listener cũ (nếu có) chạy lung tung trong khi chúng ta thiết lập.
+        bottomNavigationView.setOnItemSelectedListener(null);
 
-        // Đặt item hiện tại được chọn
+        // ⭐ BƯỚC 2: CHỦ ĐỘNG LÀM SÁNG NÚT HIỆN TẠI
+        // Đây là lệnh trực tiếp và quan trọng nhất, đảm bảo Activity hiện tại luôn sáng đúng nút của nó.
         bottomNavigationView.setSelectedItemId(currentMenuItemId);
 
-        // Thiết lập listener cho tất cả các items
+        // ⭐ BƯỚC 3: THIẾT LẬP LẠI LISTENER MỚI
+        // Listener này chỉ có một nhiệm vụ: khởi chạy Activity mới khi một nút KHÁC được bấm.
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
 
-            // Nếu đã ở màn hình hiện tại, không làm gì
+            // Nếu người dùng bấm vào nút của trang hiện tại, KHÔNG làm gì cả.
+            // Trả về false để ngăn item được re-select một cách không cần thiết.
             if (itemId == currentMenuItemId) {
-                return true;
+                return false;
             }
 
-            // Xử lý chuyển trang
+            // Tạo Intent để chuyển trang
             Intent intent = null;
-
             if (itemId == R.id.nav_dashboard) {
                 intent = new Intent(this, DashboardActivity.class);
             } else if (itemId == R.id.nav_expense) {
@@ -280,6 +285,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_budget) {
                 intent = new Intent(this, CategoryManagementActivity.class);
             } else if (itemId == R.id.nav_recurring) {
+                // Giả sử bạn có Activity này, nếu không hãy xóa dòng này
                 intent = new Intent(this, RecurringExpenseActivity.class);
             } else if (itemId == R.id.nav_report) {
                 intent = new Intent(this, ReportsActivity.class);
@@ -288,15 +294,20 @@ public abstract class BaseActivity extends AppCompatActivity {
             }
 
             if (intent != null) {
-                // QUAN TRỌNG: Sử dụng flags để quản lý back stack đúng cách
+                // Các flag này rất quan trọng để quản lý "lịch sử" trang,
+                // đảm bảo người dùng không bị kẹt trong một vòng lặp khi nhấn nút back.
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 startActivity(intent);
 
-                // KHÔNG GỌI finish() ở đây - để hệ thống quản lý back stack
-                return true;
+                // Không cần làm gì thêm. Hệ thống sẽ tự xử lý.
+                // Chúng ta KHÔNG return true ở đây để tránh kích hoạt lại việc re-select.
+                // Việc chuyển Activity đã là hành động cuối cùng.
             }
 
+            // Luôn trả về false để ngăn các hành vi re-selection không mong muốn từ chính listener.
+            // Việc làm sáng nút sẽ do Activity mới tự quyết định trong onCreate của nó.
             return false;
         });
     }
+
 }

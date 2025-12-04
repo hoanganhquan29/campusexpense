@@ -264,12 +264,12 @@ public class DashboardActivity extends BaseActivity implements OnItemEditListene
     private void setupBottomNavigation() {
         setupBottomNavigation(R.id.nav_dashboard);
     }
-    @Override
+   /* @Override
     protected void updateBottomNavigationSelection() {
         if (bottomNavigationView != null) {
             bottomNavigationView.setSelectedItemId(R.id.nav_dashboard);
         }
-    }
+    }*/
     private void loadBudgetOverview() {
         executorService.execute(() -> {
             // 1. Prepare month string (e.g., "2023-11")

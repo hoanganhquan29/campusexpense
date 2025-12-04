@@ -64,7 +64,8 @@
         android:contentDescription="Delete Category"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:tint="@android:color/holo_green_dark"/>
 
     <ImageButton
         android:id="@+id/btnEditCategory"
@@ -76,6 +77,7 @@
         android:layout_marginEnd="8dp"
         app:layout_constraintEnd_toStartOf="@id/btnDeleteCategory"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:tint="@android:color/holo_green_dark"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

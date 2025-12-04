@@ -134,12 +134,12 @@ public class ReportsActivity extends BaseActivity {
     private void setupBottomNavigation() {
         setupBottomNavigation(R.id.nav_report);
     }
-    @Override
+   /* @Override
     protected void updateBottomNavigationSelection() {
         if (bottomNavigationView != null) {
             bottomNavigationView.setSelectedItemId(R.id.nav_report);
         }
-    }
+    }*/
     private void loadUserId() {
         SharedPreferences sharedPreferences = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
         loggedInUserId = sharedPreferences.getLong(PREF_USER_ID, -1); // Đã sửa key
