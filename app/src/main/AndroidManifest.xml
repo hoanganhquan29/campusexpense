@@ -68,13 +68,32 @@
         <activity
             android:name=".RegisterActivity"
             android:exported="false" />
-
+        <activity
+            android:name=".NotificationsActivity"
+            android:exported="false"
+            android:label="NotificationsActivity"
+            android:theme="@style/Theme.CEM1" />
+        <activity
+            android:name=".UserProfileActivity"
+            android:exported="false"
+            android:label="UserProfileActivity"
+            android:theme="@style/Theme.CEM1" />
+        <activity
+            android:name=".AdminManageUsersActivity"
+            android:label="Manage Users"
+            android:theme="@style/Theme.CEM1"
+            android:parentActivityName=".DashboardActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".DashboardActivity" />
+        </activity>
         <activity
             android:name=".AddExpenseActivity"
             android:exported="false"
             android:label="Add Expense"
             android:theme="@style/Theme.CEM1" />
-
+        <activity android:name=".ReportsActivity" />
     </application>
 
 </manifest>

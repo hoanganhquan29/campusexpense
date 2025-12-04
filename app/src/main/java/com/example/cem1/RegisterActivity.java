@@ -18,6 +18,8 @@ public class RegisterActivity extends AppCompatActivity {
     private EditText etPassword; // etRegisterPassword
     private EditText etConfirmPassword; // etConfirmRegisterPassword
     private CheckBox cbAgree;
+    private EditText etFirstName; // etRegisterFirstName (Tên trường mới)
+    private EditText etLastName;  // etRegisterLastName (Tên trường mới
     private Button btnRegister; // btnRegister
     private TextView tvSignIn; // tvSignIn
     private DatabaseHelper databaseHelper;
@@ -31,6 +33,8 @@ public class RegisterActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.etRegisterEmail);
         etPassword = findViewById(R.id.etRegisterPassword);
         etConfirmPassword = findViewById(R.id.etConfirmRegisterPassword);
+        etFirstName = findViewById(R.id.etFirstName); // <-- Cần thêm trong layout
+        etLastName = findViewById(R.id.etLastName);
         cbAgree = findViewById(R.id.cbAgree);
         btnRegister = findViewById(R.id.btnRegister);
         tvSignIn = findViewById(R.id.tvSignIn);
@@ -55,32 +59,28 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void registerUser() {
         String email = etEmail.getText().toString().trim();
+        String firstName = etFirstName.getText().toString().trim(); // <-- Lấy giá trị
+        String lastName = etLastName.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
-
-        if (email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+        if (email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() || firstName.isEmpty() || lastName.isEmpty()) {
             Toast.makeText(this, "Please fill in all fields.", Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (!password.equals(confirmPassword)) {
             Toast.makeText(this, "Password and Confirm Password do not match.", Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (password.length() < 6) {
             Toast.makeText(this, "Password must be at least 6 characters.", Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (!cbAgree.isChecked()) {
             Toast.makeText(this, "You must agree to the Terms of Services and Privacy Policy.", Toast.LENGTH_SHORT).show();
             return;
         }
-
         // Attempt to add user to database (using email as username)
-        boolean isRegistered = databaseHelper.addUser(email, password);
-
+        boolean isRegistered = databaseHelper.addUser(email, password, firstName, lastName);
         if (isRegistered) {
             Toast.makeText(this, "Registration Successful! Please log in.", Toast.LENGTH_LONG).show();
             // Go back to Login screen

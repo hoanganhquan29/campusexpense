@@ -6,6 +6,8 @@ import android.widget.TextView;
 import androidx.cardview.widget.CardView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import com.google.android.material.bottomnavigation.BottomNavigationView; // THÊM DÒNG NÀY
+import android.view.MenuItem; // Cần thiết cho OnItemSelectedListener
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.content.Context;
@@ -28,32 +30,37 @@ import java.util.ArrayList;
 import models.CategoryDisplayItem;
 import java.util.List;
 import androidx.annotation.Nullable;
+import utils.FormatUtils;
+import android.widget.Button;
 
-public class CategoryManagementActivity extends AppCompatActivity implements CategoryAdapter.OnCategoryActionListener {
+public class CategoryManagementActivity extends BaseActivity implements CategoryAdapter.OnCategoryActionListener {
 
     private RecyclerView rvCategories;
-    private FloatingActionButton fabAddCategory;
+    private Button btnAddCategoryText;
     private DatabaseHelper databaseHelper;
     private CategoryAdapter adapter;
     private long loggedInUserId;
     private TextView tvMonthYear;
     private TextView tvMonthlyBudgetStatus;
     private ProgressBar monthlyBudgetProgressBar;
+    private TextView tvMonthlyBudgetRemaining;
     private static final int EXPENSE_ACTIVITY_REQUEST_CODE = 1;
     private String selectedMonthYYYYMM; // Biến lưu trữ tháng được chọn
+    private BottomNavigationView bottomNavigationView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_category_management);
-
+        setupToolbar();
         databaseHelper = new DatabaseHelper(this);
         loadUserId();
 
         rvCategories = findViewById(R.id.rvCategories);
-        fabAddCategory = findViewById(R.id.fabAddCategory);
+        btnAddCategoryText = findViewById(R.id.btnAddCategoryText);
         tvMonthYear = findViewById(R.id.tvMonthYear);
         tvMonthlyBudgetStatus = findViewById(R.id.tvMonthlyBudgetStatus);
+        tvMonthlyBudgetRemaining = findViewById(R.id.tvMonthlyBudgetRemaining);
         monthlyBudgetProgressBar = findViewById(R.id.monthlyBudgetProgressBar);
         rvCategories.setLayoutManager(new LinearLayoutManager(this));
 
@@ -66,9 +73,18 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
         // 2. Thiết lập click listener để chọn tháng khác
         cardMonthlyBudget.setOnClickListener(v -> showMonthSelectorDialog());
 
-        fabAddCategory.setOnClickListener(v -> showAddEditDialog(null));
+        btnAddCategoryText.setOnClickListener(v -> showAddEditDialog(null));
+        setupBottomNavigation();
     }
-
+    private void setupBottomNavigation() {
+        setupBottomNavigation(R.id.nav_budget);
+    }
+    @Override
+    protected void updateBottomNavigationSelection() {
+        if (bottomNavigationView != null) {
+            bottomNavigationView.setSelectedItemId(R.id.nav_budget);
+        }
+    }
     private void loadUserId() {
         SharedPreferences sharedPref = getSharedPreferences(LoginActivity.PREF_NAME, Context.MODE_PRIVATE);
         loggedInUserId = sharedPref.getLong(LoginActivity.PREF_USER_ID, -1);
@@ -147,14 +163,12 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
         final EditText etCategoryName = dialogView.findViewById(R.id.etCategoryName);
         final EditText etBudgetAmount = dialogView.findViewById(R.id.etBudgetAmount);
 
-        // Lấy tháng đang được chọn để tra cứu và lưu trữ ngân sách
+
         final String monthToEdit = selectedMonthYYYYMM;
 
         if (categoryToEdit != null) {
             builder.setTitle("Edit Category");
             etCategoryName.setText(categoryToEdit.getName());
-
-            // RETRIEVE CURRENT BUDGET FOR THIS CATEGORY/MONTH
             double currentBudget = databaseHelper.getBudgetAmount(loggedInUserId, categoryToEdit.getName(), monthToEdit);
 
             if (currentBudget > 0) {
@@ -240,7 +254,7 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
         builder.show();
     }
 
-    // ... (CategoryAdapter.OnCategoryActionListener implementation)
+
 
     @Override
     public void onEditClick(Category category) {
@@ -249,17 +263,37 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
 
     @Override
     public void onDeleteClick(Category category) {
-        // Lấy ID và Month của category để hiển thị và xóa chính xác theo tháng
-        final String monthToDelete = selectedMonthYYYYMM; // Lấy tháng đang được chọn
+        // Lấy ID và Month của category để xóa chính xác theo tháng
+        final String monthToDelete = selectedMonthYYYYMM;
+        final long categoryId = category.getId();
+        final String categoryName = category.getName();
 
         new AlertDialog.Builder(this)
                 .setTitle("Delete Category")
                 .setMessage("Are you sure you want to delete '" + category.getName() + "' for the month of " + monthToDelete + "? All associated expenses will become uncategorized or require manual update.")
                 .setPositiveButton("Delete", (dialog, which) -> {
-                    // SỬA LỖI: Truyền selectedMonthYYYYMM vào phương thức deleteCategory
-                    databaseHelper.deleteCategory(category.getId(), monthToDelete);
-                    Toast.makeText(this, "'" + category.getName() + "' deleted for this month.", Toast.LENGTH_SHORT).show();
-                    loadCategories(); // Refresh RecyclerView
+                    try {
+                        // ✅ SỬA LỖI: Dùng phương thức deleteCategoryFully thay vì deleteCategory
+                        // deleteCategoryFully sẽ xóa:
+                        // 1. Category từ bảng CATEGORIES
+                        // 2. Budget liên quan từ bảng BUDGETS
+                        int rowsAffected = databaseHelper.deleteCategoryFully(
+                                categoryId,           // Category ID
+                                loggedInUserId,       // User ID
+                                categoryName,         // Category Name
+                                monthToDelete         // Month
+                        );
+
+                        if (rowsAffected > 0) {
+                            Toast.makeText(this, "'" + categoryName + "' deleted successfully for this month.", Toast.LENGTH_SHORT).show();
+                            loadCategories(); // Refresh RecyclerView
+                        } else {
+                            Toast.makeText(this, "Failed to delete category. Please try again.", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Error deleting category: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        android.util.Log.e("DeleteCategory", "Error: " + e.getMessage());
+                    }
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -281,10 +315,10 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
 
         String monthToDisplay = selectedMonthYYYYMM;
 
-        // Khai báo biến SimpleDateFormat bị thiếu (đã sửa lỗi biên dịch trước đó)
+        // Declare SimpleDateFormat variable
         SimpleDateFormat displayFormat = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
 
-        // 1. Định dạng tháng hiện tại cho hiển thị (ví dụ: "November 2025")
+        // 1. Format the current month for display (e.g., "November 2025")
         String currentMonthDisplay;
         try {
             Date date = new SimpleDateFormat("yyyy-MM", Locale.getDefault()).parse(monthToDisplay);
@@ -293,15 +327,44 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
             currentMonthDisplay = monthToDisplay;
         }
 
-        // 2. Lấy dữ liệu từ DatabaseHelper DÙNG monthToDisplay
-        double totalBudget = databaseHelper.getTotalMonthlyBudget(loggedInUserId, monthToDisplay); // <--- ĐÃ SỬA
-        double totalSpent = databaseHelper.getTotalMonthlySpending(loggedInUserId, monthToDisplay); // <--- ĐÃ SỬA
+        // 2. Get data from DatabaseHelper using monthToDisplay
+        double totalBudget = databaseHelper.getTotalMonthlyBudget(loggedInUserId, monthToDisplay);
+        double totalSpent = databaseHelper.getTotalMonthlySpending(loggedInUserId, monthToDisplay);
 
-        // 3. Cập nhật Text
+        // 3. Calculate remaining amount
+        double remaining = totalBudget - totalSpent;
+
+        // 4. Update TextViews
+
+        // ✅ SỬ DỤNG FormatUtils.formatVnd ĐỂ ĐỊNH DẠNG SỐ TIỀN
+        String formattedTotalSpent = utils.FormatUtils.formatVnd(totalSpent);
+        String formattedTotalBudget = utils.FormatUtils.formatVnd(totalBudget);
+        String formattedRemaining = utils.FormatUtils.formatVnd(remaining);
+
+
         tvMonthYear.setText("Current Month: " + currentMonthDisplay);
-        tvMonthlyBudgetStatus.setText(String.format("Total Spent: %.0f VND / Total Budget: %.0f VND", totalSpent, totalBudget));
 
-        // 4. Cập nhật ProgressBar
+        // Cập nhật tvMonthlyBudgetStatus
+        tvMonthlyBudgetStatus.setText(
+                String.format("Total Spent: %s / Total Budget: %s", formattedTotalSpent, formattedTotalBudget)
+        );
+
+        // Cập nhật tvMonthlyBudgetRemaining
+        tvMonthlyBudgetRemaining.setText(String.format("Remaining: %s", formattedRemaining));
+
+        // Change text color based on remaining amount
+        if (remaining < 0) {
+            // Over budget - red color
+            tvMonthlyBudgetRemaining.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_dark));
+        } else if (remaining < totalBudget * 0.2) {
+            // Less than 20% remaining - orange warning
+            tvMonthlyBudgetRemaining.setTextColor(ContextCompat.getColor(this, android.R.color.holo_orange_dark));
+        } else {
+            // Good amount remaining - green
+            tvMonthlyBudgetRemaining.setTextColor(ContextCompat.getColor(this, android.R.color.holo_green_dark));
+        }
+
+        // 5. Update ProgressBar
         int progress = 0;
         if (totalBudget > 0) {
             progress = (int) ((totalSpent / totalBudget) * 100);
@@ -311,7 +374,7 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
         }
         monthlyBudgetProgressBar.setProgress(progress);
 
-        // 5. Thay đổi màu thanh tiến trình
+        // 6. Change progress bar color
         if (totalSpent > totalBudget && totalBudget > 0) {
             monthlyBudgetProgressBar.setProgressTintList(
                     ContextCompat.getColorStateList(this, android.R.color.holo_red_light));
@@ -360,4 +423,5 @@ public class CategoryManagementActivity extends AppCompatActivity implements Cat
         // mỗi khi Activity này trở lại trạng thái hiển thị (foreground)
         loadCategories();
     }
+
 }

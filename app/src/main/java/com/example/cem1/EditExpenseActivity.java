@@ -20,7 +20,7 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-public class EditExpenseActivity extends AppCompatActivity {
+public class EditExpenseActivity extends BaseActivity {
 
     private EditText etDescription, etAmount;
     private Spinner spinnerCategory;

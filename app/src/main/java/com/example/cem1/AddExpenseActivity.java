@@ -19,15 +19,12 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-public class AddExpenseActivity extends AppCompatActivity {
+public class AddExpenseActivity extends BaseActivity {
 
     private EditText etDescription, etAmount;
     private Spinner spinnerCategory;
     private TextView tvDate;
     private Button btnSaveExpense, btnCancel; // Thêm btnCancel
-
-    // NOTE: tvTitle không cần là biến thành viên nếu chỉ dùng để hiển thị
-    // private TextView tvTitle;
 
     private DatabaseHelper databaseHelper;
     private long loggedInUserId;
@@ -41,14 +38,8 @@ public class AddExpenseActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_expense);
 
         databaseHelper = new DatabaseHelper(this);
-        loadUserId(); // Load the currently logged-in user ID
-
-        // --- ÁNH XẠ VIEW IDs (ĐÃ KIỂM TRA VỚI XML) ---
-
-        // 1. Tiêu đề (tvTitle) - Không cần biến thành viên
+        loadUserId();
         TextView tvTitle = findViewById(R.id.tvTitle);
-
-        // 2. Các trường nhập liệu (etDescription, etAmount)
         etDescription = findViewById(R.id.etDescription);
         etAmount = findViewById(R.id.etAmount);
 
@@ -146,7 +137,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         String date = tvDate.getText().toString();
 
         if (description.isEmpty() || amountStr.isEmpty()) {
-            Toast.makeText(this, "Vui lòng nhập mô tả và số tiền.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please enter description and amount.", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -154,31 +145,22 @@ public class AddExpenseActivity extends AppCompatActivity {
         try {
             amount = Double.parseDouble(amountStr);
             if (amount <= 0) {
-                Toast.makeText(this, "Số tiền phải lớn hơn không.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "The amount must be greater than zero.", Toast.LENGTH_SHORT).show();
                 return;
             }
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Số tiền không hợp lệ.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Invalid amount.", Toast.LENGTH_SHORT).show();
             return;
         }
-
-        // Tạo đối tượng Expense (Giả định Expense.java đã tồn tại)
         Expense newExpense = new Expense(loggedInUserId, description, amount, category, date);
-
-        // Gọi phương thức thêm chi tiêu
-        // CẦN PHẢI CÓ databaseHelper.addExpense(Expense) trong DatabaseHelper.java
         long result = databaseHelper.addExpense(newExpense);
-        if (result > 0) { // Kiểm tra nếu thêm vào DB thành công
-            Toast.makeText(this, "Chi tiêu đã được thêm thành công!", Toast.LENGTH_SHORT).show();
-
-            // >>> BỔ SUNG 3 DÒNG SAU <<<
-            setResult(RESULT_OK); // Đặt kết quả thành công cho Activity gọi
-            finish();             // Đóng AddExpenseActivity, quay lại ExpenseListActivity
+        if (result > 0) {
+            Toast.makeText(this, "Spend has been added successfully!", Toast.LENGTH_SHORT).show();
+            setResult(RESULT_OK);
+            finish();
         } else {
             Toast.makeText(this, "Lỗi khi lưu chi tiêu vào database.", Toast.LENGTH_SHORT).show();
         }
-        /* Tạm thời bỏ qua phần DB để đảm bảo Activity compile được */
-
         Toast.makeText(this, "Dữ liệu hợp lệ: " + description + " - " + amount, Toast.LENGTH_SHORT).show();
         // finish();
     }

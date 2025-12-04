@@ -17,14 +17,24 @@ import models.CategoryDisplayItem; // Cần import này
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
-
+import android.graphics.PorterDuff; // Cần import này
+import android.os.Build;
+import utils.FormatUtils;
 public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.CategoryViewHolder> {
 
     private final Context context;
     // Sửa kiểu dữ liệu để nhận List<CategoryDisplayItem>
     private final List<CategoryDisplayItem> categoryDisplayList;
     private final OnCategoryActionListener listener;
-
+    // 1. ĐỊNH NGHĨA MẢNG MÀU SẮC ĐỂ LUÂN PHIÊN
+    private static final int[] PROGRESS_COLORS = new int[] {
+            Color.parseColor("#4CAF50"), // Xanh lá
+            Color.parseColor("#2196F3"), // Xanh dương
+            Color.parseColor("#F44336"), // Đỏ
+            Color.parseColor("#FFC107"), // Vàng
+            Color.parseColor("#9C27B0"), // Tím (Thêm màu để luân phiên)
+            Color.parseColor("#009688")  // Xanh ngọc (Thêm màu để luân phiên)
+    };
     // Interface để xử lý các hành động click từ Activity
     public interface OnCategoryActionListener {
         void onEditClick(Category category);
@@ -59,32 +69,31 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
         // Định dạng tiền tệ (Sử dụng Locale Việt Nam)
         NumberFormat nf = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
 
-        String budgetText = nf.format(budget);
-        String spentText = nf.format(spent);
+        // Thay thế bằng FormatUtils.formatVnd để định dạng tiền tệ (VND)
+        String budgetText = FormatUtils.formatVnd(budget);
+        String spentText = FormatUtils.formatVnd(spent);
 
         holder.tvBudgetStatus.setText("Spent: " + spentText + " / Budget: " + budgetText);
 
         int progressPercentage = 0;
-        int progressBarColor = Color.parseColor("#4CAF50"); // Màu xanh lá cây (Màu mặc định)
-
         if (budget > 0) {
             progressPercentage = (int) ((spent / budget) * 100);
-
-            if (spent > budget) {
-                progressBarColor = Color.RED; // Vượt ngân sách thì màu đỏ
-            } else if (progressPercentage >= 80) {
-                progressBarColor = Color.parseColor("#FFC107"); // Gần hết ngân sách (Màu vàng)
-            }
-            // Nếu progress < 80% thì giữ nguyên màu xanh lá cây mặc định
         }
 
-        // Cài đặt màu và tiến trình cho ProgressBar
-        // Khắc phục lỗi 'Cannot resolve method 'setProgressTintList'' bằng cách sử dụng ColorStateList.valueOf
-        holder.progressBar.setProgressTintList(ColorStateList.valueOf(progressBarColor));
+        // 2. CHỌN MÀU THEO VỊ TRÍ (MỖI ITEM MỘT MÀU KHÁC NHAU)
+        int colorIndex = position % PROGRESS_COLORS.length;
+        int selectedColor = PROGRESS_COLORS[colorIndex];
 
-        // Khắc phục lỗi 'Cannot resolve method 'setProgress'' và giới hạn progress hiển thị
+        // 3. Cài đặt màu và tiến trình cho ProgressBar
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            // API 21+
+            holder.progressBar.setProgressTintList(ColorStateList.valueOf(selectedColor));
+        } else {
+            // API cũ hơn
+            holder.progressBar.getProgressDrawable().setColorFilter(selectedColor, PorterDuff.Mode.SRC_IN);
+        }
+
         holder.progressBar.setProgress(Math.min(progressPercentage, 100));
-        // ------------------------------------------
 
         // Handle Edit button click
         holder.btnEdit.setOnClickListener(v -> {

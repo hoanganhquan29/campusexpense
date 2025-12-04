@@ -5,6 +5,18 @@
     android:layout_height="wrap_content"
     android:padding="16dp">
 
+    <ImageView
+        android:id="@+id/ivCategoryIcon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="8dp"
+        android:src="@drawable/ic_budget"
+        android:background="@drawable/circle_background_blue"
+        android:contentDescription="Category Icon"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/budgetProgressBar"/>
+
     <TextView
         android:id="@+id/tvCategoryName"
         android:layout_width="0dp"
@@ -12,8 +24,9 @@
         android:text="Category Name"
         android:textSize="18sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginStart="12dp"
+        app:layout_constraintStart_toEndOf="@id/ivCategoryIcon"
+        app:layout_constraintTop_toTopOf="@id/ivCategoryIcon"
         app:layout_constraintEnd_toStartOf="@id/btnEditCategory"/>
 
     <TextView
@@ -23,7 +36,8 @@
         android:text="Spent: 0 VND / Budget: 0 VND"
         android:textSize="14sp"
         android:layout_marginTop="4dp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="12dp"
+        app:layout_constraintStart_toEndOf="@id/ivCategoryIcon"
         app:layout_constraintTop_toBottomOf="@id/tvCategoryName"
         app:layout_constraintEnd_toStartOf="@id/btnEditCategory"/>
 
@@ -31,11 +45,12 @@
         android:id="@+id/budgetProgressBar"
         style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="0dp"
-        android:layout_height="10dp"
+        android:layout_height="8dp"
         android:layout_marginTop="4dp"
         android:max="100"
         android:progressTint="@color/design_default_color_primary"
-        app:layout_constraintStart_toStartOf="parent"
+        android:progressDrawable="@drawable/rounded_progress_bar"
+        app:layout_constraintStart_toStartOf="@id/tvCategoryName"
         app:layout_constraintTop_toBottomOf="@id/tvBudgetStatus"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/btnEditCategory"/>

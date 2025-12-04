@@ -14,14 +14,16 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 // Đã loại bỏ import adapters.ExpenseAdapter;
 import adapters.GroupedExpenseAdapter;
-import com.example.cem1.DatabaseHelper;
+import android.widget.Button;
 import models.Expense;
 import adapters.ExpenseDisplayItem;
 import adapters.DisplayItem;
 // IMPORTS MỚI CẦN THIẾT
 import adapters.MonthHeaderItem;
 import adapters.SeeMoreItem;
-
+import android.util.Log;
+import java.text.ParseException;
+import java.util.HashMap;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -30,10 +32,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-
+import android.widget.ImageButton;
 
 // Triển khai interface mới
-public class ExpenseListActivity extends AppCompatActivity implements GroupedExpenseAdapter.OnItemClickListener {
+public class ExpenseListActivity extends BaseActivity implements GroupedExpenseAdapter.OnItemClickListener {
 
     private RecyclerView rvAllExpenses;
     private BottomNavigationView bottomNavigationView;
@@ -41,32 +43,32 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
     private GroupedExpenseAdapter groupedExpenseAdapter;
     private DatabaseHelper databaseHelper;
     private long loggedInUserId;
-    private FloatingActionButton fabAddExpense; // Nút Add Expense
+    private Button btnAddExpenseHeader;
+    private Button btnViewFullHistory;
     private List<DisplayItem> currentDisplayList = new ArrayList<>();
     private static final int ADD_EXPENSE_REQUEST_CODE = 1;
     private static final int EDIT_EXPENSE_REQUEST_CODE = 2;
-
+    private static final int FULL_EXPENSE_REQUEST_CODE = 3;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // Tên layout: Bạn cần tạo activity_expense_list.xml
         setContentView(R.layout.activity_expense_list);
-
+        setupToolbar();
         databaseHelper = new DatabaseHelper(this);
         loadUserId(); // Tải ID người dùng đã đăng nhập
         setupBottomNavigation(); // Đảm bảo bottom navigation được thiết lập
 
         rvAllExpenses = findViewById(R.id.rvAllExpenses);
-        fabAddExpense = findViewById(R.id.fabAddExpense); // ID của FloatingActionButton
-
+        btnAddExpenseHeader = findViewById(R.id.btnAddExpenseHeader);
+        btnViewFullHistory = findViewById(R.id.btnViewFullHistory);
         rvAllExpenses.setLayoutManager(new LinearLayoutManager(this));
         // Khởi tạo GroupedExpenseAdapter
         groupedExpenseAdapter = new GroupedExpenseAdapter(this, currentDisplayList, this);
         rvAllExpenses.setAdapter(groupedExpenseAdapter);
-        loadGroupedExpenses(); // Load grouped data
-
+        processAndLoadExpenses();
         // Bắt sự kiện bấm nút Add Expense
-        fabAddExpense.setOnClickListener(new View.OnClickListener() {
+        btnAddExpenseHeader.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 // Điều hướng đến màn hình Add Expense
@@ -74,6 +76,41 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
                 startActivityForResult(intent, ADD_EXPENSE_REQUEST_CODE);
             }
         });
+// 🚨 THÊM SỰ KIỆN CHO NÚT MỚI
+        btnViewFullHistory.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Điều hướng đến màn hình Full Expense List
+                Intent intent = new Intent(ExpenseListActivity.this, FullExpenseListActivity.class);
+                // Truyền một cờ để FullExpenseListActivity biết là ta muốn xem TOÀN BỘ (không phải từ See More)
+                intent.putExtra("IS_FULL_VIEW", true);
+                startActivityForResult(intent, FULL_EXPENSE_REQUEST_CODE);
+            }
+        });
+        // 🚨 GỌI HÀM PROCESS ĐỊNH KỲ VÀ TẢI DỮ LIỆU LẦN ĐẦU
+        processAndLoadExpenses();
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 🚨 GỌI HÀM PROCESS ĐỊNH KỲ VÀ TẢI DỮ LIỆU KHI QUAY LẠI MÀN HÌNH
+        processAndLoadExpenses();
+    }
+
+    // 🚨 THÊM PHƯƠNG THỨC MỚI NÀY
+    private void processAndLoadExpenses() {
+        // Lấy ngày hiện tại ở định dạng YYYY-MM-DD
+        String currentDate = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+
+        // Xử lý các khoản chi tiêu định kỳ
+        int count = databaseHelper.processRecurringExpenses(loggedInUserId, currentDate);
+        if (count > 0) {
+            // Thông báo nếu có chi tiêu định kỳ mới được tạo
+            // Toast.makeText(this, count + " recurring expenses were processed.", Toast.LENGTH_SHORT).show();
+        }
+
+        // Tải danh sách chi tiêu (bao gồm cả chi tiêu định kỳ đã được tạo)
+        loadGroupedExpenses();
     }
 
     // 🚨 NEW METHOD: Load and group the expenses
@@ -82,8 +119,18 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
         // Sử dụng phương thức getExpensesByUserId hiện có, nó đã sắp xếp DESC
         List<Expense> allExpenses = databaseHelper.getExpensesByUserId(loggedInUserId);
 
-        // 2. Process data to group and limit
-        List<DisplayItem> groupedList = createGroupedAndLimitedList(allExpenses);
+        // 🚨 THAY ĐỔI MỚI: Chỉ lấy 5 chi tiêu mới nhất TỔNG THỂ
+        List<Expense> latestExpenses;
+        if (allExpenses.size() > 5) {
+            // Lấy 5 phần tử đầu tiên (5 chi tiêu mới nhất)
+            latestExpenses = allExpenses.subList(0, 5);
+        } else {
+            latestExpenses = allExpenses;
+        }
+
+        // 2. Process data to group
+        // Dùng danh sách đã được giới hạn (latestExpenses)
+        List<DisplayItem> groupedList = createGroupedAndLimitedList(latestExpenses);
 
         // 3. Update the adapter
         groupedExpenseAdapter.updateData(groupedList);
@@ -92,7 +139,6 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
     // 🚨 NEW HELPER METHOD: Grouping and Limiting Logic (REFACTORED to avoid Stream API)
     private List<DisplayItem> createGroupedAndLimitedList(List<Expense> allExpenses) {
         List<DisplayItem> finalList = new ArrayList<>();
-
         if (allExpenses == null || allExpenses.isEmpty()) {
             return finalList;
         }
@@ -103,80 +149,65 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
         SimpleDateFormat monthDisplayFormat = new SimpleDateFormat("MMMM yyyy", Locale.US);
 
         // 1. Group expenses by month key (YYYY-MM) using traditional loop
-        // LinkedHashMap preserves insertion order (which is DESC due to DB query)
+        // SỬ DỤNG HashMap cho monthlyTotalMap để giải quyết lỗi "Cannot resolve symbol 'HashMap'"
         LinkedHashMap<String, List<Expense>> groupedMap = new LinkedHashMap<>();
+        HashMap<String, Double> monthlyTotalMap = new HashMap<>();
 
         for (Expense expense : allExpenses) {
             try {
                 Date date = expenseDateFormat.parse(expense.getDate());
                 String monthKey = monthKeyFormat.format(date);
 
-                // Add to map
-                if (!groupedMap.containsKey(monthKey)) {
-                    groupedMap.put(monthKey, new ArrayList<>());
+                // 🚨 THAY THẾ computeIfAbsent (API 24+) bằng logic API 21
+                List<Expense> expensesForMonth = groupedMap.get(monthKey);
+                if (expensesForMonth == null) {
+                    expensesForMonth = new ArrayList<>();
+                    groupedMap.put(monthKey, expensesForMonth);
                 }
-                groupedMap.get(monthKey).add(expense);
+                expensesForMonth.add(expense);
 
-            } catch (Exception e) {
-                // Xử lý lỗi phân tích ngày
-                // Log.e("ExpenseListActivity", "Date parsing error: " + expense.getDate(), e);
+                // 🚨 THAY THẾ getOrDefault (API 24+) bằng logic API 21
+                Double currentTotal = monthlyTotalMap.get(monthKey);
+                if (currentTotal == null) {
+                    currentTotal = 0.0;
+                }
+                monthlyTotalMap.put(monthKey, currentTotal + expense.getAmount());
+
+            } catch (ParseException e) {
+                // 🚨 Lỗi 'Log' được giải quyết bằng import 'android.util.Log'
+                // Lỗi 'getMessage()' được giải quyết khi 'ParseException' được resolve
+                Log.e("ExpenseList", "Date parse error: " + e.getMessage());
             }
         }
 
-        // 2. Iterate through the grouped map to create DisplayItems
-        boolean isFirstMonthBlock = true;
-
+        // 2. Iterate and build the final list (Logic này giữ nguyên)
         for (Map.Entry<String, List<Expense>> entry : groupedMap.entrySet()) {
             String monthKey = entry.getKey();
             List<Expense> monthlyExpenses = entry.getValue();
+            Double totalAmount = monthlyTotalMap.get(monthKey);
 
-            // Calculate total spending for the header using traditional loop (REPLACED STREAM)
-            double totalMonthlySpending = 0.0;
-            for (Expense expense : monthlyExpenses) {
-                totalMonthlySpending += expense.getAmount();
-            }
-
-            // Format the month for display
-            String displayMonthYear;
+            String displayMonthYear = "";
             try {
-                Date monthDate = monthKeyFormat.parse(monthKey);
-                displayMonthYear = monthDisplayFormat.format(monthDate);
-
-                // Set the title for the very first month to "This Month"
-                if (isFirstMonthBlock) {
-                    displayMonthYear = "This Month (" + displayMonthYear + ")";
-                }
-
-            } catch (Exception e) {
-                displayMonthYear = monthKey;
+                Date date = monthKeyFormat.parse(monthKey);
+                displayMonthYear = monthDisplayFormat.format(date);
+            } catch (ParseException e) {
+                // 🚨 Lỗi 'ParseException' được giải quyết khi import
+                Log.e("ExpenseList", "Month key parse error: " + e.getMessage());
+                displayMonthYear = monthKey; // Fallback
             }
 
-            // A. Add Month Header
-            // *Bạn cần đảm bảo đã tạo các lớp MonthHeaderItem và SeeMoreItem*
-            finalList.add(new MonthHeaderItem(displayMonthYear, totalMonthlySpending));
+            // Thêm tiêu đề tháng (MonthHeaderItem)
+            MonthHeaderItem header = new MonthHeaderItem(displayMonthYear, totalAmount);
+            finalList.add(header);
 
-            // B. Apply limiting logic
-            if (isFirstMonthBlock) {
-                // Show all expenses for the first month (Current Month)
-                for (Expense expense : monthlyExpenses) {
-                    finalList.add(new ExpenseDisplayItem(expense));
-                }
-            } else {
-                // Show only the first 5 expenses for past months
-                int limit = Math.min(monthlyExpenses.size(), 5);
-                for (int i = 0; i < limit; i++) {
-                    finalList.add(new ExpenseDisplayItem(monthlyExpenses.get(i)));
-                }
-
-                // Add "See More" button if there are more than 5
-                if (monthlyExpenses.size() > 5) {
-                    finalList.add(new SeeMoreItem(displayMonthYear));
-                }
+            // Chỉ cần thêm TẤT CẢ các mục trong nhóm (đã được giới hạn tổng thể 5 ở loadGroupedExpenses)
+            int limit = monthlyExpenses.size();
+            for (int i = 0; i < limit; i++) {
+                finalList.add(new ExpenseDisplayItem(monthlyExpenses.get(i)));
             }
 
-            isFirstMonthBlock = false;
+            // Không thêm nút "Xem thêm"
         }
-
         return finalList;
     }
 
@@ -185,13 +216,12 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
     // 1. Required method: See More click
     @Override
     public void onSeeMoreClick(String monthYear) {
-        // 1. Chuyển sang màn hình mới FullExpenseListActivity (Bạn sẽ tạo lớp này sau)
         Intent intent = new Intent(this, FullExpenseListActivity.class);
-
-        // 2. Truyền tên tháng cần lọc (ví dụ: "October 2025")
+        // Truyền tên tháng cần lọc (ví dụ: "October 2025")
         intent.putExtra("MONTH_YEAR_FILTER", monthYear);
-
-        startActivity(intent);
+        // THÊM cờ này để FullExpenseListActivity biết là ta muốn xem theo tháng
+        intent.putExtra("IS_MONTHLY_VIEW", true);
+        startActivityForResult(intent, FULL_EXPENSE_REQUEST_CODE); // SỬ DỤNG REQUEST CODE MỚI
     }
 
     // 2. Required method: Expense Edit click (DELEGATE TO HELPER)
@@ -209,40 +239,12 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
     }
 
     private void setupBottomNavigation() {
-        bottomNavigationView = findViewById(R.id.bottom_navigation);
-        // Kiểm tra xem bottom_navigation_expense có tồn tại không
-        if (bottomNavigationView == null) {
-            bottomNavigationView = findViewById(R.id.bottom_navigation_expense);
-        }
-
+        setupBottomNavigation(R.id.nav_expense);
+    }
+    @Override
+    protected void updateBottomNavigationSelection() {
         if (bottomNavigationView != null) {
-            // Giả định R.id.nav_expense tồn tại
             bottomNavigationView.setSelectedItemId(R.id.nav_expense);
-
-            bottomNavigationView.setOnItemSelectedListener(item -> {
-                int itemId = item.getItemId();
-
-                if (itemId == R.id.nav_dashboard) {
-                    // >>> THAY start/finish BẰNG Intent FLAG MẠNH MẼ <<<
-                    Intent intent = new Intent(ExpenseListActivity.this, DashboardActivity.class);
-
-                    // Cờ này: Nếu DashboardActivity đã chạy, không tạo cái mới, mà đưa cái cũ lên trên.
-                    // Điều này làm sạch stack và quay về Dashboard ban đầu.
-                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-
-                    startActivity(intent);
-
-                    // Vẫn giữ finish() để đóng ExpenseListActivity hiện tại (đảm bảo)
-                    finish();
-                    return true;
-
-                } else if (itemId == R.id.nav_expense) {
-                    return true;
-                }
-                // ... (Các nút khác)
-
-                return false;
-            });
         }
     }
     private void loadUserId() {
@@ -296,8 +298,11 @@ public class ExpenseListActivity extends AppCompatActivity implements GroupedExp
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK) {
-            if (requestCode == ADD_EXPENSE_REQUEST_CODE || requestCode == EDIT_EXPENSE_REQUEST_CODE) {
-                // Reload danh sách khi thêm/chỉnh sửa thành công
+            if (requestCode == ADD_EXPENSE_REQUEST_CODE ||
+                    requestCode == EDIT_EXPENSE_REQUEST_CODE ||
+                    requestCode == FULL_EXPENSE_REQUEST_CODE // 🚨 THÊM REQUEST CODE MỚI
+            ) {
+                // Reload danh sách khi thêm/chỉnh sửa/xóa thành công từ bất kỳ màn hình nào
                 loadGroupedExpenses();
                 Toast.makeText(this, "Expense list updated!", Toast.LENGTH_SHORT).show();
             }

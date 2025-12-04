@@ -28,12 +28,17 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        // Đã sửa: Đồng bộ hóa về Java 8/1.8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
     buildFeatures {
         viewBinding = true
         compose = true
+    }
+    kotlinOptions {
+        // Đã sửa: Đồng bộ hóa về Java 8/1.8
+        jvmTarget = "1.8"
     }
 }
 
@@ -61,4 +66,11 @@ dependencies {
     androidTestImplementation(libs.ui.test.junit4)
     debugImplementation(libs.ui.tooling)
     debugImplementation(libs.ui.test.manifest)
+
+    // Khai báo thư viện: MPAndroidChart
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+
+    // Khai báo thư viện: CircleImageView. Sử dụng định dạng JitPack (Github) để tăng khả năng tìm thấy.
+    implementation("com.github.hdodenhof:CircleImageView:3.1.0")
+    implementation("org.mindrot:jbcrypt:0.4")
 }

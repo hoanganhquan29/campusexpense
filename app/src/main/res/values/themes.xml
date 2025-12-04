@@ -15,4 +15,56 @@
     <style name="Theme.CEM1.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <style name="Theme.CEM1.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+    <!-- Base application theme - Material Components -->
+    <style name="Base.Theme.Cem1" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">#6366F1</item>
+        <item name="colorPrimaryVariant">#4F46E5</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">#8B5CF6</item>
+        <item name="colorSecondaryVariant">#7C3AED</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+
+        <!-- Status bar color -->
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+
+        <!-- Background colors -->
+        <item name="android:windowBackground">#F9FAFB</item>
+        <item name="backgroundColor">#F9FAFB</item>
+
+        <!-- Text colors -->
+        <item name="android:textColorPrimary">#1F2937</item>
+        <item name="android:textColorSecondary">#6B7280</item>
+
+        <!-- Material Card Style -->
+        <item name="materialCardViewStyle">@style/Widget.App.CardView</item>
+
+        <!-- Button Style -->
+        <item name="materialButtonStyle">@style/Widget.App.Button</item>
+    </style>
+
+    <style name="Theme.Cem1" parent="Base.Theme.Cem1" />
+
+    <!-- Custom CardView Style -->
+    <style name="Widget.App.CardView" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">2dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="cardBackgroundColor">@android:color/white</item>
+    </style>
+
+    <!-- Custom Button Style -->
+    <style name="Widget.App.Button" parent="Widget.MaterialComponents.Button">
+        <item name="cornerRadius">10dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- AppBarLayout Style -->
+    <style name="Widget.App.AppBarLayout" parent="Widget.MaterialComponents.AppBarLayout.Primary">
+        <item name="android:elevation">0dp</item>
+        <item name="elevation">0dp</item>
+    </style>
 </resources>

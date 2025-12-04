@@ -68,8 +68,6 @@
             app:layout_constraintStart_toStartOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    ---
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/form_container"
         android:layout_width="0dp"
@@ -128,7 +126,6 @@
             android:hint="@string/password"
             android:drawableStart="@drawable/ic_lock"
             android:drawableEnd="@drawable/ic_blind"
-
             android:inputType="textPassword"
             android:minHeight="48dp"
             android:padding="12dp"
@@ -159,13 +156,12 @@
 
         <Button
             android:id="@+id/btnSignIn"
-            android:layout_width="379dp"
+            android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_marginTop="16dp"
             android:backgroundTint="@color/accent"
             android:text="@string/sign_in"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="1.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/cbRememberMe" />
 
@@ -203,7 +199,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSignInByGoogle"
-            android:layout_width="378dp"
+            android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_marginTop="16dp"
             android:background="@null"

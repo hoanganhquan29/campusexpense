@@ -44,7 +44,7 @@ public class RecurringExpenseAdapter extends RecyclerView.Adapter<RecurringExpen
         RecurringExpense expense = recurringList.get(position);
 
         // 1. Amount
-        String amountText = String.format(Locale.US, "- %s VND", currencyFormat.format(expense.getAmount()));
+        String amountText = String.format(Locale.US, " %s VND", currencyFormat.format(expense.getAmount()));
         holder.tvAmount.setText(amountText);
 
         // 2. Description
@@ -54,13 +54,20 @@ public class RecurringExpenseAdapter extends RecyclerView.Adapter<RecurringExpen
         String categoryAndCycle = String.format("%s | %s", expense.getCategoryName(), expense.getRecurrenceCycle());
         holder.tvCategory.setText(categoryAndCycle);
 
-        // 4. Last Processed
-        String lastProcessed = expense.getLastProcessedDate() != null
-                ? "Last Run: " + expense.getLastProcessedDate()
-                : "Starts: " + expense.getStartDate();
-        holder.tvLastProcessed.setText(lastProcessed);
+        // 4. Start Date
+        // Hiển thị ngày bắt đầu
+        String startDateText = "Start: " + expense.getStartDate();
+        holder.tvStartDate.setText(startDateText);
 
-        // 5. Buttons
+        // 5. End Date
+        // Kiểm tra EndDate có tồn tại không để hiển thị
+        String endDate = expense.getEndDate();
+        String endDateText = endDate != null
+                ? "End: " + endDate
+                : "End: N/A"; // Hoặc một chuỗi khác nếu End Date là tùy chọn
+        holder.tvEndDate.setText(endDateText);
+
+        // 6. Buttons
         holder.btnEdit.setOnClickListener(v -> listener.onEditClick(expense));
         holder.btnDelete.setOnClickListener(v -> listener.onDeleteClick(expense));
     }
@@ -76,7 +83,8 @@ public class RecurringExpenseAdapter extends RecyclerView.Adapter<RecurringExpen
     }
 
     public static class RecurringViewHolder extends RecyclerView.ViewHolder {
-        TextView tvAmount, tvDescription, tvCategory, tvLastProcessed;
+        // Đổi tên biến tvLastProcessed thành tvStartDate
+        TextView tvAmount, tvDescription, tvCategory, tvStartDate, tvEndDate;
         ImageButton btnEdit, btnDelete;
 
         public RecurringViewHolder(@NonNull View itemView) {
@@ -84,7 +92,9 @@ public class RecurringExpenseAdapter extends RecyclerView.Adapter<RecurringExpen
             tvAmount = itemView.findViewById(R.id.tvRecurringAmount);
             tvDescription = itemView.findViewById(R.id.tvRecurringDescription);
             tvCategory = itemView.findViewById(R.id.tvRecurringCategory);
-            tvLastProcessed = itemView.findViewById(R.id.tvRecurringLastProcessed);
+            // Cập nhật ID
+            tvStartDate = itemView.findViewById(R.id.tvRecurringStartDate);
+            tvEndDate = itemView.findViewById(R.id.tvRecurringEndDate);
             btnEdit = itemView.findViewById(R.id.btnEditRecurring);
             btnDelete = itemView.findViewById(R.id.btnDeleteRecurring);
         }

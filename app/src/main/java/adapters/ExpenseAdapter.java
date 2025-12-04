@@ -12,6 +12,7 @@ import com.example.cem1.R; // Đảm bảo đúng package R
 import models.Expense; // Đảm bảo đúng package Model
 import java.util.List;
 import java.util.Locale;
+import utils.FormatUtils;
 
 public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseViewHolder> {
 
@@ -46,9 +47,9 @@ public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseV
         holder.tvDescription.setText(expense.getDescription());
         holder.tvCategory.setText(expense.getCategory());
 
-        // Định dạng số tiền
-        String amountText = String.format(Locale.US, "- %.2f VND", expense.getAmount());
-        holder.tvAmount.setText(amountText);
+        // Định dạng số tiền: 🚨 ĐÃ TỐI ƯU HÓA CHỈ GỌI MỘT LẦN
+        String amountText = utils.FormatUtils.formatVnd(expense.getAmount());
+        // holder.tvAmount.setText(FormatUtils.formatVnd(expense.getAmount())); // Dòng này bị loại bỏ
 
         // Hiển thị ngày (Cần thêm logic định dạng ngày/thời gian thực tế)
         holder.tvDate.setText(expense.getDate());
@@ -59,8 +60,8 @@ public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseV
 
         holder.tvDescription.setText(expense.getDescription());
         holder.tvCategory.setText(expense.getCategory());
-        amountText = String.format(Locale.US, "- %.2f VND", expense.getAmount());
-        holder.tvAmount.setText(amountText);
+
+        holder.tvAmount.setText(amountText); // 🚨 SỬ DỤNG BIẾN ĐÃ ĐỊNH DẠNG
         holder.tvDate.setText(expense.getDate());
         holder.ivIcon.setImageResource(R.drawable.ic_shopping_cart);
         // 🚨 THIẾT LẬP SỰ KIỆN CLICK CHO NÚT EDIT
@@ -107,5 +108,6 @@ public class ExpenseAdapter extends RecyclerView.Adapter<ExpenseAdapter.ExpenseV
             // 🚨 ÁNH XẠ IV EDIT
             ivEdit = itemView.findViewById(R.id.ivEdit);
             ivDelete = itemView.findViewById(R.id.ivDelete);
-    }
-}}
+        }
+    }}
+

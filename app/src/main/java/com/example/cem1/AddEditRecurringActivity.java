@@ -25,12 +25,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class AddEditRecurringActivity extends AppCompatActivity {
+public class AddEditRecurringActivity extends BaseActivity {
 
     private TextView tvHeader, tvStartDate,tvEndDate;
     private EditText etAmount, etDescription;
     private Spinner spinnerCategory, spinnerCycle;
-    private Button btnSave;
+    private Button btnSave,btnCancel;
 
     private DatabaseHelper databaseHelper;
     private long loggedInUserId;
@@ -57,7 +57,7 @@ public class AddEditRecurringActivity extends AppCompatActivity {
         spinnerCategory = findViewById(R.id.spinnerCategory);
         spinnerCycle = findViewById(R.id.spinnerCycle);
         btnSave = findViewById(R.id.btnSaveRecurring);
-
+        btnCancel = findViewById(R.id.btnCancel);
         // Thiết lập Spinner
         setupSpinners();
 
@@ -76,6 +76,10 @@ public class AddEditRecurringActivity extends AppCompatActivity {
 
         // Sự kiện Lưu
         btnSave.setOnClickListener(v -> saveRecurringExpense());
+        btnCancel.setOnClickListener(v -> {
+            // Đóng Activity hiện tại và quay về màn hình trước đó
+            finish();
+        });
     }
 
     private void loadUserId() {
@@ -89,18 +93,8 @@ public class AddEditRecurringActivity extends AppCompatActivity {
 
     private void setupSpinners() {
         Calendar calendar = Calendar.getInstance();
-
-        // SỬA: Dùng SimpleDateFormat để lấy chuỗi tháng theo định dạng YYYY-MM
-        // Định dạng này khớp với cách DatabaseHelper.getCategoryNamesByUserId() và cột CATEGORY_COL_MONTH sử dụng
         String currentMonthYYYYMM = new SimpleDateFormat("yyyy-MM", Locale.US).format(calendar.getTime());
-
-        // Lấy danh mục từ DB, sử dụng định dạng YYYY-MM
         List<String> categoryNames = databaseHelper.getCategoryNamesByUserId(loggedInUserId, currentMonthYYYYMM);
-
-        // Nếu bạn muốn lấy TẤT CẢ danh mục mà không cần lọc theo tháng (phù hợp hơn cho chi tiêu định kỳ)
-        // thì thay dòng trên bằng:
-        // List<String> categoryNames = databaseHelper.getCategoryNamesByUserId(loggedInUserId, "");
-
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, categoryNames);
         spinnerCategory.setAdapter(categoryAdapter);
@@ -148,12 +142,9 @@ public class AddEditRecurringActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    /**
-     * Tải dữ liệu mẫu chi tiêu định kỳ nếu đang ở chế độ EDIT
-     */
     private void loadExpenseData(long id) {
         tvHeader.setText("Edit Recurring Expense");
-        btnSave.setText("Update Recurring Expense");
+        btnSave.setText("Edit");
 
         // Lấy RecurringExpense từ database
         RecurringExpense expense = databaseHelper.getRecurringExpenseById(id);
@@ -194,19 +185,17 @@ public class AddEditRecurringActivity extends AppCompatActivity {
      * Thực hiện lưu/cập nhật chi tiêu định kỳ
      */
     private void saveRecurringExpense() {
-        // 1. Lấy và kiểm tra dữ liệu
         String amountStr = etAmount.getText().toString();
         String description = etDescription.getText().toString().trim();
         String categoryName = spinnerCategory.getSelectedItem().toString();
         String startDate = tvStartDate.getText().toString();
-        String endDate = tvEndDate.getText().toString(); // <-- LẤY END DATE
+        String endDate = tvEndDate.getText().toString();
         String cycle = spinnerCycle.getSelectedItem().toString();
 
         if (!endDate.equals(DEFAULT_END_DATE_TEXT) && !isDateValid(startDate, endDate)) {
             Toast.makeText(this, "End Date must be the same as or after the Start Date.", Toast.LENGTH_LONG).show();
             return;
         }
-        // Kiểm tra cơ bản
         if (TextUtils.isEmpty(description) || description.length() > 50) {
             Toast.makeText(this, "Description cannot be empty or too long.", Toast.LENGTH_SHORT).show();
             return;
@@ -217,7 +206,7 @@ public class AddEditRecurringActivity extends AppCompatActivity {
         }
 
         double amount;
-        String finalEndDate = endDate.equals(DEFAULT_END_DATE_TEXT) ? null : endDate; // Lưu null nếu không chọn
+        String finalEndDate = endDate.equals(DEFAULT_END_DATE_TEXT) ? null : endDate;
         try {
             amount = Double.parseDouble(amountStr);
             if (amount <= 0) throw new NumberFormatException();
@@ -261,12 +250,22 @@ public class AddEditRecurringActivity extends AppCompatActivity {
             RecurringExpense existingRec = databaseHelper.getRecurringExpenseById(expenseId);
             if (existingRec != null) {
                 String oldStartDate = existingRec.getStartDate();
+                String oldCycle = existingRec.getRecurrenceCycle(); // <--- LẤY CHU KỲ CŨ
                 existingRec.setAmount(amount);
                 existingRec.setDescription(description);
                 existingRec.setCategoryName(categoryName);
                 existingRec.setStartDate(startDate);
                 existingRec.setEndDate(finalEndDate); // <-- THÊM SETTER CHO END DATE
                 existingRec.setRecurrenceCycle(cycle);
+                existingRec.setRecurrenceCycle(cycle);
+
+                if (!oldStartDate.equals(startDate) || !oldCycle.equals(cycle) ) { // <--- ĐÃ SỬA THÊM ĐIỀU KIỆN CYCLE
+                    // 1. Xóa tất cả các chi tiêu đã được tạo từ khoản định kỳ này
+                    databaseHelper.deleteExpensesByRecurringId(expenseId);
+
+                    // 2. Gán null để buộc DatabaseHelper.processRecurringExpenses() sử dụng Start Date mới
+                    existingRec.setLastProcessedDate(null);
+                }
 // THÊM LOGIC NÀY: Nếu Start Date bị thay đổi, đặt LastProcessedDate về null
                 if (!oldStartDate.equals(startDate)) {
                     // Gán null để buộc DatabaseHelper.processRecurringExpenses() sử dụng Start Date mới
